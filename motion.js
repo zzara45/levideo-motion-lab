@@ -1,7 +1,7 @@
 'use strict';
-const q=(s,p=document)=>p.querySelector(s),all=(s,p=document)=>[...p.querySelectorAll(s)],clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));const root=q('#editorial'),stage=q('.editorial-stage'),panels=all('.spread'),header=q('header'),mobile=q('.nav-mobile'),menu=q('.menu'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),labels=['ВНЕ КАДРА','ЛЮДИ','БРЕНДЫ','СОБЫТИЯ'];let start=0,span=1,width=1,selected=0,mx=0,my=0,tx=0,ty=0,touch=0,touchTarget=0,lastTouch=0,raf=0,active=true,first=true;const cache=new WeakMap();function set(e,k,v){let c=cache.get(e);if(!c){c={};cache.set(e,c)}v=String(v);if(c[k]!==v){c[k]=v;e.style.setProperty(k,v)}}function geom(){start=root.offsetTop;span=Math.max(1,root.offsetHeight-stage.clientHeight);width=stage.clientWidth}function request(){if(!raf)raf=requestAnimationFrame(draw)}const ease=t=>{t=clamp(t);return t*t*(3-2*t)},range=(x,a,b)=>clamp((x-a)/(b-a)),sheet=q('.contact-sheet'),process=q('.process'),sheetCards=all('.sheet-card'),splicer=q('.splice');
+const q=(s,p=document)=>p.querySelector(s),all=(s,p=document)=>[...p.querySelectorAll(s)],clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));const root=q('#editorial'),stage=q('.editorial-stage'),panels=all('.spread'),header=q('header'),mobile=q('.nav-mobile'),menu=q('.menu'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),labels=['ВНЕ КАДРА','ЛЮДИ','БРЕНДЫ','СОБЫТИЯ'];let start=0,span=1,width=1,selected=0,mx=0,my=0,tx=0,ty=0,touch=0,touchTarget=0,lastTouch=0,raf=0,active=true,first=true;const cache=new WeakMap();function set(e,k,v){let c=cache.get(e);if(!c){c={};cache.set(e,c)}v=String(v);if(c[k]!==v){c[k]=v;e.style.setProperty(k,v)}}function geom(){start=root.offsetTop;span=Math.max(1,root.offsetHeight-stage.clientHeight);width=stage.clientWidth}function request(){if(!raf)raf=requestAnimationFrame(draw)}const ease=t=>{t=clamp(t);return t*t*(3-2*t)},range=(x,a,b)=>clamp((x-a)/(b-a)),process=q('.process'),splicer=q('.splice');
 function draw(){raf=0;header.classList.toggle('scrolled',scrollY>55);
-  if(reduce.matches){panels.forEach(p=>{p.inert=false});sheetCards.forEach(c=>c.inert=false);return}
+  if(reduce.matches){panels.forEach(p=>{p.inert=false});return}
   for(const sec of [q('.about'),process,q('.contact')]){const r=sec.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)set(sec,'--local',clamp((innerHeight-r.top)/(innerHeight+r.height)).toFixed(4))}
   const rr=root.getBoundingClientRect(),phase=clamp(-rr.top/span)*3.12,nearest=clamp(Math.round(phase),0,3),chapter=Math.floor(phase),frac=phase-chapter;
   mx+=(tx-mx)*.20;my+=(ty-my)*.20;touch+=(touchTarget-touch)*.2;
@@ -20,9 +20,6 @@ function draw(){raf=0;header.classList.toggle('scrolled',scrollY>55);
   set(stage,'--focus',ease(range(phase,0,.68)).toFixed(3));
   if(first||selected!==nearest){selected=nearest;first=false;q('#page-num').textContent=String(selected+1).padStart(2,'0');q('#stage-caption').textContent=labels[selected];q('#back').disabled=selected===0;q('#forward').disabled=selected===3}
   q('#nav-progress').style.width=((phase/3.12)*100)+'%';
-  const sr=sheet.getBoundingClientRect(),distance=Math.max(1,sheet.offsetHeight-innerHeight*.56),progress=ease(clamp((innerHeight*.83-sr.top)/distance));
-  set(sheet,'--deal',progress.toFixed(4));
-  sheetCards.forEach((c,i)=>{const a=ease(range(progress,i*.12,.72+i*.13));set(c,'--deal-card',a.toFixed(4));c.inert=false});
   const pr=process.getBoundingClientRect();set(process,'--draw',ease(clamp((innerHeight*.8-pr.top)/(innerHeight*.65))).toFixed(4));
   if(Math.abs(mx-tx)+Math.abs(my-ty)+Math.abs(touch-touchTarget)>.008)request()
 }
